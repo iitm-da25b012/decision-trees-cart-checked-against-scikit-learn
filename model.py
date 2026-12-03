@@ -17,8 +17,48 @@ def gini(y):
     p = [val/n for i,val in s.items()]
     return 1 - sum(i**2 for i in p)
 
-# Step 2 - best_split (not yet solved)
-# TODO: implement
+# Step 2 - best_split
+def best_split(X, y):
+    # TODO: exhaustive search over features and midpoint thresholds; return (feature, threshold, gain).
+    n, n_features = X.shape
+
+    best_feature = None
+    best_threshold = None
+    best_gain = 0.0
+
+    if n <= 1 or gini(y) == 0:
+        return (None, None, 0.0)
+    parent = gini(y)
+
+    for j in range(n_features):
+        col = X[:,j]
+        distinct_val = np.unique(col)
+        if len(distinct_val) <=1 :
+            continue
+        thresholds = (distinct_val[:-1] + distinct_val[1:]) / 2
+        for threshold in thresholds:
+            left_mask = col <= threshold
+            right_mask = ~left_mask
+            n_left = np.sum(left_mask)
+            n_right = n - n_left
+
+            if n_left == 0 or n_right ==0:
+                continue
+
+            left_gini = gini(y[left_mask])
+            right_gini = gini(y[right_mask])
+            weighted_child_gini = (n_left * left_gini + n_right * right_gini) / n
+            gain = float(parent - weighted_child_gini)
+
+            if gain > best_gain:
+                best_gain = gain
+                best_feature = j
+                best_threshold = float(threshold)
+
+        if best_feature is None:
+            return (None, None, 0.0)
+
+    return (best_feature, best_threshold, best_gain)
 
 # Step 3 - grow_tree (not yet solved)
 # TODO: implement
