@@ -135,8 +135,20 @@ def grow_tree(X, y, max_depth=2, min_samples_leaf=1, depth=0):
         "right": right_subtree,
     }
 
-# Step 4 - predict_tree (not yet solved)
-# TODO: implement
+# Step 4 - predict_tree
+def predict_tree(tree, X):
+    # TODO: walk the dict tree per row; return an int array of leaf values.
+    
+    pred = []
+    for row in X:
+        node = tree
+        while not node["leaf"]:
+            if row[node["feature"]] <= node["threshold"]:
+                node = node["left"]
+            else:
+                node = node["right"]
+        pred.append(node["value"])
+    return np.array(pred, dtype=int)
 
 # Step 5 - fit_sklearn_tree (not yet solved)
 # TODO: implement
