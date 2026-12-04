@@ -60,8 +60,80 @@ def best_split(X, y):
 
     return (best_feature, best_threshold, best_gain)
 
-# Step 3 - grow_tree (not yet solved)
-# TODO: implement
+# Step 3 - grow_tree
+def grow_tree(X, y, max_depth=2, min_samples_leaf=1, depth=0):
+    # TODO: recursive CART with nested dicts; leaves hold the majority class.
+    
+    n, n_features = X.shape
+
+    classes, counts = np.unique(y, return_counts=True)
+    # np.unique sorts classes ascending, so np.argmax selects the smallest class on ties
+    majority_class = int(classes[np.argmax(counts)])
+
+    if len(classes) == 1 or depth >= max_depth:
+        return {"leaf": True, "value": majority_class, "n": int(n)}
+
+    if min_samples_leaf == 1:
+        best_feature, best_threshold, best_gain = best_split(X, y)
+    else:
+        parent_gini = gini(y)
+        best_feature = None
+        best_threshold = None
+        best_gain = 0.0
+
+        for j in range(n_features):
+            col = X[:, j]
+            distinct_vals = np.unique(col)
+            if len(distinct_vals) <= 1:
+                continue
+
+            thresholds = (distinct_vals[:-1] + distinct_vals[1:]) / 2.0
+
+            for threshold in thresholds:
+                left_mask = col <= threshold
+                n_left = int(np.sum(left_mask))
+                n_right = n - n_left
+
+                if n_left < min_samples_leaf or n_right < min_samples_leaf:
+                    continue
+
+                left_gini = gini(y[left_mask])
+                right_gini = gini(y[~left_mask])
+                weighted_child_gini = (n_left * left_gini + n_right * right_gini) / n
+                gain = float(parent_gini - weighted_child_gini)
+
+                if gain > best_gain:
+                    best_gain = gain
+                    best_feature = j
+                    best_threshold = float(threshold)
+
+    if best_feature is None or best_gain <= 0.0:
+        return {"leaf": True, "value": majority_class, "n": int(n)}
+
+    left_mask = X[:, best_feature] <= best_threshold
+    left_subtree = grow_tree(
+        X[left_mask],
+        y[left_mask],
+        max_depth=max_depth,
+        min_samples_leaf=min_samples_leaf,
+        depth=depth + 1,
+    )
+    right_subtree = grow_tree(
+        X[~left_mask],
+        y[~left_mask],
+        max_depth=max_depth,
+        min_samples_leaf=min_samples_leaf,
+        depth=depth + 1,
+    )
+
+    return {
+        "leaf": False,
+        "feature": best_feature,
+        "threshold": best_threshold,
+        "n": int(n),
+        "left": left_subtree,
+        "right": right_subtree,
+    }
 
 # Step 4 - predict_tree (not yet solved)
 # TODO: implement
