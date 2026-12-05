@@ -224,8 +224,20 @@ def overfit_vs_regularized(X_train, X_test, y_train, y_test, min_samples_leaf=5)
 # Step 10 - rotation_sensitivity (not yet solved)
 # TODO: implement
 
-# Step 11 - regression_tree (not yet solved)
-# TODO: implement
+# Step 11 - regression_tree
+import numpy as np
+from sklearn.metrics import mean_squared_error
+from sklearn.tree import DecisionTreeRegressor
+
+def regression_tree(X, y, max_depth=2, random_state=42):
+    model = DecisionTreeRegressor(max_depth=max_depth, random_state=random_state)
+    model.fit(X, y)
+    preds = model.predict(X)
+    return {
+        "model": model,
+        "n_distinct_predictions": int(len(np.unique(preds))),
+        "train_mse": float(mean_squared_error(y, preds)),
+    }
 
 # Step 12 - tree_rules (not yet solved)
 # TODO: implement
