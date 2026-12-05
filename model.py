@@ -168,8 +168,31 @@ def sklearn_splits(clf):
             splits.append((int(tree.feature[i]), round(float(tree.threshold[i]), 3)))
     return splits
 
-# Step 7 - compare_trees (not yet solved)
-# TODO: implement
+# Step 7 - compare_trees
+def compare_trees(X, y, max_depth=2):
+    # TODO: {'same_splits': bool, 'agreement': float, 'my_splits': [(feature, threshold), ...]}.
+    mine = grow_tree(X, y, max_depth = max_depth, min_samples_leaf=1)
+    sk_clf = fit_sklearn_tree(X, y, max_depth=max_depth, min_samples_leaf=1)
+    my_splits = []
+    def collect(node):
+        if node["leaf"]:
+            return
+        my_splits.append((int(node["feature"]), round(node["threshold"], 3)))
+        collect(node["left"])
+        collect(node["right"])
+    
+    collect(mine)
+    sk_splits = sklearn_splits(sk_clf)
+
+    my_preds = predict_tree(mine, X)
+    sk_preds = sk_clf.predict(X)
+    agreement = float(np.mean(my_preds == sk_preds))
+
+    return {
+        "same_splits": my_splits == sk_splits,
+        "agreement": agreement,
+        "my_splits": my_splits,
+    }
 
 # Step 8 - moons_data
 from sklearn.datasets import make_moons
