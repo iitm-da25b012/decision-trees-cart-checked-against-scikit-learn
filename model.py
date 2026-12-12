@@ -221,8 +221,32 @@ def overfit_vs_regularized(X_train, X_test, y_train, y_test, min_samples_leaf=5)
         "regularized": summarize(reg_clf),
     }
 
-# Step 10 - rotation_sensitivity (not yet solved)
-# TODO: implement
+# Step 10 - rotation_sensitivity
+import numpy as np
+def rotation_sensitivity(X_train, X_test, y_train, y_test, degrees=45.0, min_samples_leaf=5):
+    # TODO: rotate the features, refit, compare test accuracies; return original_acc, rotated_acc, drop.
+    theta = np.radians(degrees)
+    cos_t, sin_t = np.cos(theta), np.sin(theta)
+    R = np.array([
+        [cos_t, -sin_t],
+        [sin_t,  cos_t]
+    ])
+
+    X_train_rot = X_train @ R.T
+    X_test_rot = X_test @ R.T
+
+    clf_orig = fit_sklearn_tree(X_train, y_train, max_depth=None, min_samples_leaf=min_samples_leaf)
+    clf_rot = fit_sklearn_tree(X_train_rot, y_train, max_depth=None, min_samples_leaf=min_samples_leaf)
+
+    original_acc = float(clf_orig.score(X_test, y_test))
+    rotated_acc = float(clf_rot.score(X_test_rot, y_test))
+    drop = round(original_acc - rotated_acc, 4)
+
+    return {
+        "original_acc": original_acc,
+        "rotated_acc": rotated_acc,
+        "drop": drop,
+    }
 
 # Step 11 - regression_tree
 import numpy as np
