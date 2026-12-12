@@ -263,8 +263,11 @@ def regression_tree(X, y, max_depth=2, random_state=42):
         "train_mse": float(mean_squared_error(y, preds)),
     }
 
-# Step 12 - tree_rules (not yet solved)
-# TODO: implement
+# Step 12 - tree_rules
+import sklearn
+def tree_rules(clf, feature_names):
+    # TODO: sklearn.tree.export_text with the given feature names.
+    return sklearn.tree.export_text(clf, feature_names=feature_names)
 
 # Step 13 - save_and_reload_tree (not yet solved)
 # TODO: implement
